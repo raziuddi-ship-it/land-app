@@ -1,0 +1,53 @@
+name: Deploy
+
+on:
+  push:
+     branches:
+        - main
+        - staging
+        - test
+
+jobs:
+  deploy:
+    name: "Deploy to server"
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ github.ref_name }}
+    # Only allow 1 deploy at a time.
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v2
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ vars.SSH_HOST }}
+          username: ${{ vars.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            # Exit if any command fails.
+            set -e
+
+            cd ~
+
+            # Stop the existing process, if any.
+            pm2 delete ${{ github.ref_name }} || true
+
+            # Clear the repo and full fresh code.
+            rm -rf repo
+            git clone -b ${{ github.ref_name }} --single-branch github-land-app:Landings-co/Land-App.git ~/repo
+
+            # Create the .env file
+            cd ~/repo
+            echo 'PORT=${{ vars.PORT }}' >> .env
+            echo 'DB_HOST=${{ vars.DB_HOST }}' >> .env
+            echo 'DB_PORT=${{ vars.DB_PORT }}' >> .env
+            echo 'DB_NAME=${{ vars.DB_NAME }}' >> .env
+            echo 'DB_USER=${{ vars.DB_USER }}' >> .env
+            echo "DB_PASSWORD='"'${{ secrets.DB_PASSWORD }}'"'" >> .env
+
+            # Install dependencies and start the process
+            npm install
+            pm2 start --name ${{ github.ref_name }} ~/repo/server.js
+            pm2 save
