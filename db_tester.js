@@ -1,11 +1,15 @@
+const dotenv = require('dotenv');
 const { Pool } = require('pg');
 
+// Read environment variables.
+dotenv.config();
+
 const pool = new Pool({
-  user: 'lisa',
-  host: '34.56.147.86',
-  database: 'user_data',
-  password: '656Mn751',
-  port: 5432,
+  host: process.env.DB_HOST,
+  port: process.env.DB_PORT,
+  database: process.env.DB_NAME,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
   ssl: { rejectUnauthorized: false }
 });
 

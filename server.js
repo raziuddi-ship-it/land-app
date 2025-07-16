@@ -1,8 +1,12 @@
+const dotenv = require('dotenv');
 const express = require('express');
 const cors = require('cors');
 const { Pool } = require('pg');
 const path = require('path');
 const criteriaEvaluation = require('./criteriaEvaluation');
+
+// Read environment variables.
+dotenv.config();
 
 // Destructure all exported functions
 const {
@@ -24,11 +28,11 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname)));
 
 const pool = new Pool({
-  host: '34.56.147.86',
-  port: 5432,
-  database: 'user_data',
-  user: 'postgres',
-  password: 'LandHere',
+  host: process.env.DB_HOST,
+  port: process.env.DB_PORT,
+  database: process.env.DB_NAME,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
   ssl: { rejectUnauthorized: false }
 });
 
@@ -40,6 +44,12 @@ function generateRandomId() {
 
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'test_address_bar.html'));
+});
+
+// This is a test function that returns the listening port.
+// This is used to verify that we are seeing results which are served by the expected environment.
+app.get('/port', (req, res) => {
+  res.status(200).json({ port: port });
 });
 
 app.post('/submit', async (req, res) => {
@@ -151,6 +161,7 @@ app.get('/evaluate', async (req, res) => {
   }
 });
 
-app.listen(3000, '0.0.0.0', () => {
-  console.log('Server running on http://34.130.41.32:3000');
+const port = process.env.PORT || 3000;
+app.listen(port, '0.0.0.0', () => {
+  console.log(`Server running on port ${port}`);
 });
