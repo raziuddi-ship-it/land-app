@@ -26,19 +26,22 @@ This project provides a simple Node.js server that serves a web form for submitt
    npm install
    ```
 
-3. **Start the server:**
+3. **Create .env file:**
+   - Copy the `.env.example` file to `.env` and update the relevant variables
+
+5. **Start the server:**
    ```sh
    npm start
    ```
    - The form will be available at [http://localhost:3000/](http://localhost:3000/)
 
-4. **(Optional) Test the database structure:**
+6. **(Optional) Test the database structure:**
    ```sh
    npm run testdb
    ```
    - This will print all tables and their columns in the `user_data` database.
 
-5. **(Optional) View the obstacles table layout:**
+7. **(Optional) View the obstacles table layout:**
    ```sh
    npm run inspect-obstacles
    ```
