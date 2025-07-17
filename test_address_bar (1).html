@@ -1,0 +1,94 @@
+<!DOCTYPE html> <!-- This is version 1.4 -->
+<html>
+<head>
+  <title>Submit Address & Email</title>
+  <style>
+    body { font-family: sans-serif; }
+    .form-group { margin-bottom: 12px; }
+    label { display: block; margin-bottom: 4px; }
+    input { padding: 8px; width: 320px; }
+    button { padding: 8px 16px; }
+    #message { margin-top: 16px; color: green; }
+  </style>
+</head>
+<body>
+  <form id="userForm">
+    <div class="form-group">
+      <label for="address">Address</label>
+      <input id="address" type="text" placeholder="Enter your address..." required autocomplete="off" />
+    </div>
+    <div class="form-group">
+      <label for="email">Email</label>
+      <input id="email" type="email" placeholder="Enter your email..." required autocomplete="off" />
+    </div>
+    <button type="submit">Submit</button>
+  </form>
+  <div id="message"></div>
+  <script>
+    const form = document.getElementById('userForm');
+    const message = document.getElementById('message');
+    form.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const address = document.getElementById('address').value;
+      const email = document.getElementById('email').value;
+      try {
+        const res = await fetch('/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ address, email })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          let lat = null;
+          let lon = null;
+          let obstacleCount = null;
+          try {
+            const geoRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(address)}`);
+            const [geo] = await geoRes.json();
+            if (geo) {
+              lat = geo.lat;
+              lon = geo.lon;
+              localStorage.setItem('lat', lat);
+              localStorage.setItem('lon', lon);
+              try {
+                const evalRes = await fetch(`/evaluate?lat=${lat}&lon=${lon}&radius_miles=1`);
+                if (evalRes.ok) {
+                  const evalData = await evalRes.json();
+                  obstacleCount = evalData.obstacles_count;
+                }
+              } catch (cntErr) {
+                console.error('Evaluation fetch failed:', cntErr);
+              }
+            }
+          } catch (geoErr) {
+            console.error('Geocoding failed:', geoErr);
+          }
+          const userId = data.id || data.user_id;
+          let msg = 'Submitted successfully! Your ID: ' + userId;
+          if (lat && lon) {
+            msg += ' (Lat: ' + lat + ', Lon: ' + lon + ')';
+            if (obstacleCount !== null) {
+              msg += ' - Obstacles within 1 mile: ' + obstacleCount;
+            }
+          }
+          message.textContent = msg;
+          message.style.color = 'green';
+          form.reset();
+          setTimeout(function() {
+            window.location.replace('feasibility_form.html');
+          }, 3000);
+        } else {
+          const error = await res.text();
+          message.textContent = 'Submission failed: ' + error;
+          message.style.color = 'red';
+          console.error('Submission failed:', error);
+        }
+      } catch (err) {
+        message.textContent = 'Submission failed: ' + err.message;
+        message.style.color = 'red';
+        console.error('Submission failed:', err);
+      }
+    });
+  </script>
+</body>
+</html>
