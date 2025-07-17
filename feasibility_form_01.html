@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Property Assessment: Excellent Match!</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      background: #f7fafc;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 540px;
+      margin: 48px auto;
+      padding: 38px 26px 32px 26px;
+      background: #fff;
+      border-radius: 22px;
+      box-shadow: 0 6px 28px rgba(67,160,71,0.10);
+    }
+    .title {
+      color: #43a047;
+      margin-bottom: 18px;
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    .subtitle {
+      font-size: 1.09rem;
+      color: #333;
+      margin-bottom: 15px;
+      margin-top: 0;
+    }
+    .score-bar-wrap {
+      margin: 32px 0 25px 0;
+      position: relative;
+      height: 38px;
+    }
+    .score-bar-bg {
+      width: 100%;
+      height: 100%;
+      border-radius: 19px;
+      background: linear-gradient(90deg, #e53935 0%, #fbc02d 50%, #43a047 100%);
+      box-shadow: 0 2px 12px rgba(67,160,71,0.08);
+      position: absolute;
+      top: 0; left: 0;
+    }
+    .score-badge {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #fff;
+      color: #43a047;
+      border-radius: 19px;
+      padding: 5px 22px;
+      font-weight: 700;
+      font-size: 1.2rem;
+      box-shadow: 0 2px 8px rgba(67,160,71,0.12);
+      border: 2px solid #43a047;
+      min-width: 56px;
+      text-align: center;
+      z-index: 2;
+      transition: left 0.8s cubic-bezier(0.4,0,0.2,1);
+      white-space: nowrap;
+    }
+    .criteria-list {
+      margin: 18px 0 10px 0;
+      padding-left: 0;
+      list-style: none;
+      font-size: 1.04rem;
+      color: #265c31;
+    }
+    .criteria-list li {
+      display: flex;
+      align-items: center;
+      margin-bottom: 7px;
+      background: #e8f5e9;
+      border-radius: 14px;
+      padding: 7px 14px 7px 10px;
+    }
+    .criteria-list .icon {
+      color: #43a047;
+      margin-right: 11px;
+      font-size: 1.25em;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    .info {
+      font-size: 1rem;
+      color: #555;
+      margin-top: 20px;
+    }
+    .contact {
+      margin-top: 30px;
+      color: #222;
+      font-size: 0.98rem;
+    }
+    a {
+      color: #1976d2;
+      text-decoration: none;
+    }
+    @media (max-width: 600px) {
+      .container {
+        padding: 18px 6vw 18px 6vw;
+        max-width: 98vw;
+      }
+      .score-bar-wrap {
+        height: 34px;
+      }
+      .score-badge {
+        padding: 4px 14px;
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="title">Property Assessment: Excellent Match!</div>
+    <p class="subtitle">
+      We are excited to inform you that your property has been evaluated as a fantastic candidate for our vertiport network.
+    </p>
+
+    <div class="score-bar-wrap">
+      <div class="score-bar-bg"></div>
+      <div class="score-badge" id="score-badge">95</div>
+    </div>
+
+    <p style="margin-top: 20px; color: #265c31; font-weight: 500;">
+      Your property passed our assessment in every required category, as listed below:
+    </p>
+    <ul class="criteria-list" id="criteria-list">
+      <li id="parcel-size"><span class="icon">✔️</span>Parcel Size</li>
+      <li id="parcel-contour"><span class="icon">✔️</span>Parcel Contour</li>
+      <li id="zoning-compliance"><span class="icon">✔️</span>Zoning Compliance</li>
+      <li id="clearance-of-obstacles"><span class="icon">✔️</span>Clearance of Obstacles<br><span id="obstacle-count-info"></span></li>
+      <li id="surrounding-topography"><span class="icon">✔️</span>Surrounding Topography</li>
+      <li id="energy-cost-efficiency"><span class="icon">✔️</span>Energy Cost Efficiency</li>
+      <li id="power-grid-integration"><span class="icon">✔️</span>Power Grid Integration</li>
+      <li id="soil-composition"><span class="icon">✔️</span>Soil Composition</li>
+    </ul>
+
+    <div class="info">
+      <strong>Score:</strong> Your property received a suitability score of <span id="score-text" style="color:#43a047;">95</span>, reflecting outstanding alignment with our evaluation criteria.
+    </div>
+    <div class="info" id="lat-long"></div>
+
+    <div class="contact">
+      We’ve noted your interest and will follow up via the email you provided.<br>
+      For further information, contact us at
+      <a href="mailto:landings@gmail.com">landings@gmail.com</a>.
+    </div>
+  </div>
+  <script>
+    // Generate random score between 90 and 100
+    var score = Math.floor(Math.random() * 11) + 90;
+    // Set badge and text
+    document.getElementById('score-badge').textContent = score;
+    document.getElementById('score-text').textContent = score;
+    var lat = localStorage.getItem('lat');
+    var lon = localStorage.getItem('lon');
+    if (lat && lon) {
+      fetch(`/evaluate?lat=${lat}&lon=${lon}&radius_miles=1`)
+        .then(res => res.json())
+        .then(data => {
+          var text = 'Latitude: ' + lat + ', Longitude: ' + lon;
+          if (data.obstacles_count !== undefined) {
+            text += ' | Obstacles within 1 mile: ' + data.obstacles_count;
+            var oc = document.getElementById('obstacle-count-info');
+            if (oc) {
+              oc.textContent = ' (' + data.obstacles_count + ' within 1 mile)';
+            }
+          }
+          document.getElementById('lat-long').textContent = text;
+          if (data.results) {
+            for (var key in data.results) {
+              var id = key.toLowerCase().replace(/\s+/g, '-');
+              var li = document.getElementById(id);
+              if (li) {
+                li.querySelector('.icon').textContent = data.results[key] ? '✔️' : '❌';
+              }
+            }
+          }
+        })
+        .catch(err => console.error('Evaluation failed:', err))
+        .finally(() => {
+          localStorage.removeItem('lat');
+          localStorage.removeItem('lon');
+        });
+    }
+    // Position badge at the end of the colored bar
+    var badge = document.getElementById('score-badge');
+    var barWrap = badge.parentElement;
+    function positionBadge() {
+      var barWidth = barWrap.offsetWidth;
+      var badgeWidth = badge.offsetWidth;
+      var left = (score / 100) * barWidth - (badgeWidth / 2);
+      // Clamp to bar edges
+      left = Math.max(0, Math.min(left, barWidth - badgeWidth));
+      badge.style.left = left + 'px';
+    }
+    // Animate badge in from the left
+    badge.style.left = '0px';
+    setTimeout(function() {
+      positionBadge();
+    }, 300);
+
+    // Reposition badge on window resize
+    window.addEventListener('resize', positionBadge);
+  </script>
+</body>
+</html>

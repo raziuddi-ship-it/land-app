@@ -132,8 +132,8 @@
       Your property passed our assessment in every required category, as listed below:
     </p>
     <ul class="criteria-list" id="criteria-list">
-      <li id="parcel-size"><span class="icon">✔️</span>Parcel Size</li>
-      <li id="parcel-contour"><span class="icon">✔️</span>Parcel Contour</li>
+      <li id="parcel-size"><span class="icon">✔️</span>Parcel Size<span id="parcel-acreage-info"></span></li>
+      <li id="parcel-contour"><span class="icon">✔️</span>Parcel Contour<span id="parcel-contour-score-info"></span></li>
       <li id="zoning-compliance"><span class="icon">✔️</span>Zoning Compliance</li>
       <li id="clearance-of-obstacles"><span class="icon">✔️</span>Clearance of Obstacles<br><span id="obstacle-count-info"></span></li>
       <li id="surrounding-topography"><span class="icon">✔️</span>Surrounding Topography</li>
@@ -171,6 +171,34 @@
             var oc = document.getElementById('obstacle-count-info');
             if (oc) {
               oc.textContent = ' (' + data.obstacles_count + ' within 1 mile)';
+            }
+          }
+          // Add acreage info for Parcel Size
+          if (data.parcel_acreage !== undefined && data.parcel_acreage !== null) {
+            var ac = document.getElementById('parcel-acreage-info');
+            if (ac) {
+              ac.textContent = ` (The acreage was "${data.parcel_acreage}")`;
+            }
+          }
+          // Show all acre scores for Parcel Contour
+          if (data.details && data.details['Parcel Contour']) {
+            var contour = data.details['Parcel Contour'];
+            var contourInfo = document.getElementById('parcel-contour-score-info');
+            if (contourInfo) {
+              var scoresText = '';
+              if (
+                contour.oneAcreScore !== undefined &&
+                contour.twoAcreScore !== undefined &&
+                contour.fourAcreScore !== undefined &&
+                contour.sevenAcreScore !== undefined
+              ) {
+                scoresText = ` (The 1 acre score was "${contour.oneAcreScore}"; 2 acre score was "${contour.twoAcreScore}"; 4 acre score was "${contour.fourAcreScore}"; 7 acre score was "${contour.sevenAcreScore}")`;
+              } else if (contour.levelnessScore !== undefined) {
+                scoresText = ` (The Score was "${contour.levelnessScore}")`;
+              } else {
+                scoresText = '';
+              }
+              contourInfo.textContent = scoresText;
             }
           }
           document.getElementById('lat-long').textContent = text;

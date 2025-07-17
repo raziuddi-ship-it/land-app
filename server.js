@@ -66,11 +66,12 @@ app.post('/submit', async (req, res) => {
     null;
   try {
     const randomId = generateRandomId();
+    const timestamp = new Date(); // Current timestamp
     const query = `
-      INSERT INTO users (id, address, email, ip)
-      VALUES ($1, $2, $3, $4)
+      INSERT INTO users (id, address, email, ip, timestamp)
+      VALUES ($1, $2, $3, $4, $5)
     `;
-    await pool.query(query, [randomId, address, email, ip]);
+    await pool.query(query, [randomId, address, email, ip, timestamp]);
     res.status(200).json({
       success: true,
       id: randomId
@@ -111,15 +112,10 @@ async function runFullEvaluation(lat, lon, radiusMiles = 1.0) {
 
   for (const [criteria, evaluationFunction] of Object.entries(evaluationCriteria)) {
     try {
-      const result = await evaluationFunction(lat, lon, radiusMiles);
-      results[criteria] = result;
-      // Add specific details for each criteria
-      if (criteria === 'Clearance of Obstacles') {
-        const obstacleCount = await countObstacles(lat, lon, radiusMiles);
-        details[criteria] = { count: obstacleCount };
-      } else {
-        details[criteria] = { passed: result };
-      }
+      // Each evaluationFunction now returns an object with all relevant values
+      const resultObj = await evaluationFunction(lat, lon, radiusMiles);
+      results[criteria] = resultObj.passed;
+      details[criteria] = resultObj;
     } catch (error) {
       console.error(`Evaluation failed for ${criteria}:`, error);
       results[criteria] = false;
@@ -146,14 +142,15 @@ app.get('/evaluate', async (req, res) => {
   try {
     const { results, details } = await runFullEvaluation(latNum, lonNum, radius);
     const obstacleCount = details['Clearance of Obstacles']?.count || 0;
-    
+    const parcelAcreage = details['Parcel Size']?.acres || null;
     res.json({ 
       lat: latNum, 
       lon: lonNum, 
       radius_miles: radius, 
       obstacles_count: obstacleCount, 
       results,
-      details 
+      details,
+      parcel_acreage: parcelAcreage
     });
   } catch (err) {
     console.error('Evaluation failed:', err);
