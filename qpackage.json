@@ -1,0 +1,13 @@
+{
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "node-fetch": "^3.3.2",
+    "pg": "^8.16.3"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "testdb": "node db_tester.js",
+    "inspect-obstacles": "node obstacle_schema.js"
+  }
+}
