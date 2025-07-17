@@ -24,11 +24,11 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname)));
 
 const pool = new Pool({
-  host: '34.56.147.86',
-  port: 5432,
-  database: 'user_data',
-  user: 'postgres',
-  password: 'LandHere',
+  host: process.env.DB_HOST,
+  port: process.env.DB_PORT,
+  database: process.env.DB_NAME,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
   ssl: { rejectUnauthorized: false }
 });
 
