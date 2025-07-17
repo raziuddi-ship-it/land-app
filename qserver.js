@@ -5,6 +5,9 @@ const { Pool } = require('pg');
 const path = require('path');
 const criteriaEvaluation = require('./criteriaEvaluation');
 
+// Read environment variables.
+dotenv.config();
+
 // Destructure all exported functions
 const {
   evaluationCriteria,
