@@ -552,10 +552,3 @@ async function evaluatePowerGridIntegrationWithDetails(lat, lon, radiusMiles = 1
     return { passed: false, availableCapacity: null };
   }
 }
-
-module.exports = {
-  evaluatePowerGridIntegration,
-  getPowerGridData,
-  powerGridPool,
-  evaluatePowerGridIntegrationWithDetails
-}; 
