@@ -46,6 +46,12 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'test_address_bar.html'));
 });
 
+// This is a test function that returns the listening port.
+// This is used to verify that we are seeing results which are served by the expected environment.
+app.get('/port', (req, res) => {
+  res.status(200).json({ port: port });
+});
+
 app.post('/submit', async (req, res) => {
   const { address, email } = req.body;
   if (!address || !email) {
