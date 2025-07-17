@@ -3,7 +3,7 @@ const { Pool } = require('pg');
 const powerGridPool = new Pool({
   host: '34.56.147.86',
   port: 5432,
-  database: 'power_grid_data',
+  database: 'app_data',
   user: 'client',
   password: ']A)HDY%E"`3hmgc[',
   ssl: { rejectUnauthorized: false }
